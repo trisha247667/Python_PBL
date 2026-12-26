@@ -46,3 +46,4 @@ python Phase_3_Model_Training/phase3_training.py
 ## Output
 - `outputs/models/*.joblib`: one tuned pipeline per model, plus `best_model.joblib`
 - `results/phase3_cv_results.csv`, `results/phase3_cleaning_ablation.csv`
+- `results/best_model_config.json`: the selected model and its settings (used by the web demo)

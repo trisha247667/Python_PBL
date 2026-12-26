@@ -23,6 +23,7 @@ Run from the repository root:
 
     python Phase_3_Model_Training/phase3_training.py
 """
+import json
 import sys
 import time
 from pathlib import Path
@@ -66,7 +67,7 @@ def search_spaces() -> dict:
         "Logistic Regression": (make_pipeline(LogisticRegression(max_iter=2000)),
                                 {**shared, "clf__C": [1, 10, 100, 1000],
                                  "clf__class_weight": [None, "balanced"]}),
-        "Linear SVM": (make_pipeline(LinearSVC(max_iter=20000)),
+        "Linear SVM": (make_pipeline(LinearSVC(max_iter=20000, random_state=common.RANDOM_STATE)),
                        {**shared, "clf__C": [0.1, 1, 10, 100],
                         "clf__class_weight": [None, "balanced"]}),
     }
@@ -75,6 +76,36 @@ def search_spaces() -> dict:
 def file_name(model_name: str) -> str:
     return (model_name.lower().replace(" ", "_")
             .replace("(", "").replace(")", "") + ".joblib")
+
+
+def to_jsonable(params: dict) -> dict:
+    """Best parameters as plain JSON values (functions -> their names)."""
+    out = {}
+    for k, v in params.items():
+        if callable(v):
+            v = v.__name__
+        elif isinstance(v, tuple):
+            v = list(v)
+        out[k] = v
+    return out
+
+
+def pipeline_from_config(config: dict) -> Pipeline:
+    """Rebuild an untrained pipeline from results/best_model_config.json.
+
+    Used by the web demo, so it can train the exact model Phase 3 selected
+    without shipping a pickled model file (pickles can break across
+    scikit-learn versions).
+    """
+    params = {}
+    for k, v in config["params"].items():
+        if k == "tfidf__preprocessor":
+            v = getattr(common, v)
+        elif k == "tfidf__ngram_range":
+            v = tuple(v)
+        params[k] = v
+    pipe, _ = search_spaces()[config["model"]]
+    return pipe.set_params(**params)
 
 
 def describe(params: dict) -> str:
@@ -98,7 +129,7 @@ def main():
         "accuracy": "accuracy",
     }
 
-    rows, ablation = [], []
+    rows, ablation, best_params = [], [], {}
     for name, (pipe, grid) in search_spaces().items():
         t0 = time.time()
         search = GridSearchCV(pipe, grid, scoring=scoring, refit="f1_spam",
@@ -121,6 +152,7 @@ def main():
             for cleaner, f1 in df.groupby("cleaner")["f1"].max().items():
                 ablation.append({"model": name, "cleaner": cleaner, "best_cv_f1_spam": f1})
 
+        best_params[name] = to_jsonable(search.best_params_)
         joblib.dump(search.best_estimator_, common.MODELS_DIR / file_name(name))
         print(f"{name:<24} CV F1(spam) = {rows[-1]['cv_f1_spam']:.3f} "
               f"± {rows[-1]['cv_f1_std']:.3f}   [{rows[-1]['best_params']}]")
@@ -133,12 +165,16 @@ def main():
     joblib.dump({"name": best_name,
                  "pipeline": joblib.load(common.MODELS_DIR / file_name(best_name))},
                 common.BEST_MODEL)
+    config = {"model": best_name, "params": best_params[best_name],
+              "cv_f1_spam": round(float(results.iloc[0]["cv_f1_spam"]), 4)}
+    common.BEST_CONFIG.write_text(json.dumps(config, indent=2) + "\n")
 
     print("\nCleaning ablation (best CV F1 for spam with each cleaner):")
     print(pd.DataFrame(ablation).pivot(index="model", columns="cleaner",
                                        values="best_cv_f1_spam").round(3).to_string())
     print(f"\nSelected by cross-validation: {best_name}")
-    print("Phase 3 complete -> outputs/models/, results/phase3_cv_results.csv")
+    print("Phase 3 complete -> outputs/models/, results/phase3_cv_results.csv, "
+          "results/best_model_config.json")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,13 @@
+{
+  "model": "Linear SVM",
+  "params": {
+    "clf__C": 10,
+    "clf__class_weight": null,
+    "tfidf__ngram_range": [
+      1,
+      2
+    ],
+    "tfidf__preprocessor": "clean_normalized"
+  },
+  "cv_f1_spam": 0.9551
+}

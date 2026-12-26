@@ -22,6 +22,7 @@ TRAIN_CSV = OUTPUTS / "train.csv"
 TEST_CSV = OUTPUTS / "test.csv"
 MODELS_DIR = OUTPUTS / "models"
 BEST_MODEL = MODELS_DIR / "best_model.joblib"
+BEST_CONFIG = RESULTS / "best_model_config.json"   # selected model + settings (used by app.py)
 
 # ---- Experiment settings ---------------------------------------------------
 RANDOM_STATE = 42     # fixed seed so every run gives the same split and results

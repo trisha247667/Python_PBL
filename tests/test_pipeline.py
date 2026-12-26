@@ -63,3 +63,24 @@ def test_saved_model_classifies_raw_text():
     preds = pipe.predict(["WINNER!! Claim your £1000 prize, call 09061701461 now",
                           "are we still meeting for lunch tomorrow?"])
     assert list(preds) == ["spam", "ham"]
+
+
+@pytest.mark.skipif(not common.BEST_CONFIG.exists(), reason="run run_all.py first")
+def test_config_rebuilds_selected_model():
+    import json
+    sys.path.insert(0, str(common.ROOT / "Phase_3_Model_Training"))
+    from phase3_training import pipeline_from_config
+    config = json.loads(common.BEST_CONFIG.read_text())
+    pipe = pipeline_from_config(config)
+    assert pipe.get_params()["tfidf__preprocessor"].__name__ == config["params"]["tfidf__preprocessor"]
+
+
+def test_web_demo_runs_and_classifies():
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(common.ROOT / "app.py"), default_timeout=120).run()
+    assert not at.exception
+    at.text_area[0].input("WINNER! Claim your £1000 prize, call 09061701461 now").run()
+    assert not at.exception and at.error and "Spam" in at.error[0].value
+    at.text_area[0].input("are we still meeting for lunch tomorrow?").run()
+    assert at.success and "Not spam" in at.success[0].value

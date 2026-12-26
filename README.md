@@ -15,10 +15,24 @@ is **0.964** (95% CI 0.936–0.985).
 pip install -r requirements.txt
 python run_all.py                     # runs Phases 1-4 (under a minute)
 python predict.py "WINNER! Claim your £1000 prize at www.win.com"
-python -m pytest -q                   # 11 checks
+streamlit run app.py                  # web demo at http://localhost:8501
+python -m pytest -q                   # 13 checks
 ```
 
 Every script runs from the repository root. A fixed random seed (`common.py`) makes runs repeatable.
+
+## Web demo
+
+`app.py` is a Streamlit app. Type a message and it shows whether the model thinks it is
+spam, how confident it is, and which words pushed the decision each way. A "borderline"
+warning appears when the score is close to the decision boundary.
+
+![Web demo](docs/web_demo.png)
+
+When it starts, the app rebuilds the model Phase 3 selected (`results/best_model_config.json`),
+trains it on the same training split and measures it on the same test split, so the numbers in
+the sidebar match the results below. This takes about a second, and no pickled model file has to
+be committed. Pickled models can break when the server runs a different scikit-learn version.
 
 ## Project structure
 
@@ -27,11 +41,13 @@ common.py                      shared paths, settings, text-cleaning functions
 plot_style.py                  one colour-blind-safe style for all figures
 run_all.py                     runs every phase in order
 predict.py                     classify new messages with the selected model
+app.py                         Streamlit web demo
 Phase_1_Data_Collection/       raw data + quality report
 Phase_2_Data_Preprocessing/    cleaning, de-duplication, stratified train/test split
 Phase_3_Model_Training/        pipelines, cross-validated hyperparameter search
 Phase_4_Evaluation/            test metrics, figures, error analysis, leakage check
-tests/                         pytest checks for cleaning, splitting and the saved model
+tests/                         pytest checks for cleaning, splitting, the saved model and the web demo
+docs/                          screenshot of the web demo
 results/                       metrics and figures (committed)
 outputs/                       train/test CSVs and trained models (generated, git-ignored)
 ```
