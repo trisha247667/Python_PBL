@@ -1,0 +1,5 @@
+model,cv_f1_spam,cv_f1_std,cv_accuracy,best_params,seconds
+Linear SVM,0.9550604897912196,0.02046860570893154,0.9890970724191064,"C=10, class_weight=None, ngram_range=(1, 2), preprocessor=clean_normalized",10.8
+Logistic Regression,0.9521411932600792,0.0229749728734456,0.9883697996918336,"C=1000, class_weight=None, ngram_range=(1, 1), preprocessor=clean_normalized",9.7
+Naive Bayes,0.9428305303900368,0.017766779225708868,0.9864333406706288,"alpha=0.1, ngram_range=(1, 2), preprocessor=clean_normalized",3.8
+Baseline (always ham),0.0,0.0,0.8754846283659843,-,1.2

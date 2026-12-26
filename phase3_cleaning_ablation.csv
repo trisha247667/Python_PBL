@@ -1,0 +1,7 @@
+model,cleaner,best_cv_f1_spam
+Naive Bayes,clean_basic,0.9354041445381652
+Naive Bayes,clean_normalized,0.9428305303900368
+Logistic Regression,clean_basic,0.9252330609414005
+Logistic Regression,clean_normalized,0.9521411932600792
+Linear SVM,clean_basic,0.9313201737468472
+Linear SVM,clean_normalized,0.9550604897912196

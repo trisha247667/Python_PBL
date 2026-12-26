@@ -1,0 +1,5 @@
+dataset,split,runs,test_rows_also_in_train,accuracy_mean,accuracy_std,f1_spam_mean,f1_spam_std
+spam_dataset_1000.csv (original),random split (duplicates leak),10,98%,1.0,0.0,1.0,0.0
+spam_dataset_1000.csv (original),group split (unseen messages only),9,0%,0.8655401679216406,0.20899746383085693,0.8947659030298004,0.16415284035759198
+UCI SMS Spam Collection,random split (duplicates leak),10,11%,0.9904035874439462,0.0026316413903356437,0.9633383259403481,0.010162264450404804
+UCI SMS Spam Collection,group split (unseen messages only),10,0%,0.9909650353170505,0.002776879234808141,0.9664899264317068,0.010453971064573821
